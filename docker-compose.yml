@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx.Dockerfile
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL:-}
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./conf.d:/etc/nginx/conf.d
+      - ./ssl:/etc/nginx/ssl
+      - ./logs:/var/log/nginx
+      - ./backend:/var/www/html
+      - letsencrypt:/etc/letsencrypt
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - backend2
+      - backend3
+    networks:
+      - app-network
+
+  backend:
+    build: ./backend
+    container_name: laravel-backend-1
+    environment:
+      - BACKEND_ID=1
+    volumes:
+      - ./backend:/var/www/html
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  backend2:
+    build: ./backend
+    container_name: laravel-backend-2
+    environment:
+      - BACKEND_ID=2
+    volumes:
+      - ./backend:/var/www/html
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  backend3:
+    build: ./backend
+    container_name: laravel-backend-3
+    environment:
+      - BACKEND_ID=3
+    volumes:
+      - ./backend:/var/www/html
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  letsencrypt:

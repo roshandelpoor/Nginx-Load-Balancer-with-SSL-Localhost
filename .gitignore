@@ -1,0 +1,11 @@
+# Logs
+logs/*.log
+
+# Laravel
+backend/.env
+backend/vendor/
+backend/database/database.sqlite
+
+# OS
+.DS_Store
+Thumbs.db
